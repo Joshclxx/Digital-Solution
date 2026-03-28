@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 import { ThemeHydration } from "@/components/ThemeHydration";
 import { Navbar } from "@/components/Navbar";
+import { SessionProvider } from "@/components/SessionProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,10 +40,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable} antialiased`}
       >
-        <ThemeHydration />
-        <Navbar />
-        {children}
+        <SessionProvider>
+          <ThemeHydration />
+          <Navbar />
+          {children}
+        </SessionProvider>
       </body>
     </html>
   );
 }
+

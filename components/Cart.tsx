@@ -93,6 +93,11 @@ export const Cart = () => {
                         )}
                         <p className="font-bold text-text text-sm md:text-base">₱{item.totalPrice.toFixed(2)}</p>
                       </div>
+                      {item.originalPrice && item.originalPrice > item.totalPrice && (
+                        <span className="text-[8px] md:text-[9px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                          You save ₱{(item.originalPrice - item.totalPrice).toFixed(2)}
+                        </span>
+                      )}
                     </div>
                     <button
                       onClick={() => removeItem(item.id)}

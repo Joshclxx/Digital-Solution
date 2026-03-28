@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight, Sparkles, Layers,
   Calculator, Zap, Shield, Clock, X, MapPin,
-  MessageSquare, Send, BookOpen, Download, Tag,
+  MessageSquare, Send, BookOpen, ShoppingCart, Tag,
   ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
@@ -13,6 +13,8 @@ import { useStore } from '@/store/useStore';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import type { DigitalCategory, DigitalProduct } from '@/store/useStore';
 import { AnimatePresence } from 'framer-motion';
+import { useSession } from 'next-auth/react';
+import { AuthModal } from '@/components/AuthModal';
 
 /* ──────────────────────────────────────
    Animation Variants
@@ -586,6 +588,22 @@ const DigitalProductsShowcase = () => {
   const digitalProducts = useStore((s) => s.digitalProducts);
   const [activeCategory, setActiveCategory] = useState<DigitalCategory | 'All'>('All');
   const [selectedProduct, setSelectedProduct] = useState<DigitalProduct | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const { data: session } = useSession();
+
+  const addProductToCart = (product: DigitalProduct) => {
+    const numericPrice = Number(product.price.replace(/[^0-9.]/g, '')) || 0;
+    const { addItem } = useStore.getState();
+    addItem({
+      id: `ebook-${product.id}-${Date.now()}`,
+      name: `📘 ${product.title}`,
+      pageCount: 1,
+      category: 'eBook',
+      pricePerPage: numericPrice,
+      totalPrice: numericPrice,
+      isCustom: true,
+    });
+  };
 
   const categories: { label: string; value: DigitalCategory | 'All' }[] = [
     { label: 'All', value: 'All' },
@@ -750,18 +768,37 @@ const DigitalProductsShowcase = () => {
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-text tracking-tight mb-3">{selectedProduct.title}</h2>
               <p className="text-sm text-text-muted leading-relaxed mb-6">{selectedProduct.description}</p>
-              <a
-                href={`/api/download/${selectedProduct.id}`}
-                download
-                className="w-full px-6 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-indigo-600/25 active:scale-95 text-sm"
-              >
-                <Download size={18} />
-                Download {selectedProduct.type}
-              </a>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => {
+                    if (!session) { setAuthOpen(true); return; }
+                    addProductToCart(selectedProduct);
+                    toast.success(`${selectedProduct.title} added to cart`);
+                  }}
+                  className="flex-1 px-6 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-indigo-600/25 active:scale-95 text-sm"
+                >
+                  <ShoppingCart size={18} />
+                  Add to Cart
+                </button>
+                <a
+                  href={session ? '/pos' : undefined}
+                  onClick={(e) => {
+                    if (!session) { e.preventDefault(); setAuthOpen(true); return; }
+                    addProductToCart(selectedProduct);
+                  }}
+                  className="flex-1 px-6 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-emerald-600/25 active:scale-95 text-sm cursor-pointer"
+                >
+                  <Zap size={18} />
+                  Buy Now
+                </a>
+              </div>
             </div>
           </motion.div>
         </div>
       )}
+
+      {/* Auth Modal */}
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </section>
   );
 };

@@ -3,11 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  BookOpen, ArrowRight, Sparkles, Download,
+  BookOpen, ArrowRight, Sparkles, ShoppingCart, Zap,
   FileText, X, Filter, ExternalLink, Tag,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useStore } from '@/store/useStore';
 import type { DigitalCategory, DigitalProduct } from '@/store/useStore';
+import { useSession } from 'next-auth/react';
+import { AuthModal } from '@/components/AuthModal';
 
 /* ──────────────────────────────────────
    Animation Variants
@@ -317,7 +320,25 @@ const ProductModal = ({
 }: {
   product: DigitalProduct;
   onClose: () => void;
-}) => (
+}) => {
+  const [authOpen, setAuthOpen] = useState(false);
+  const { data: session } = useSession();
+
+  const addProductToCart = () => {
+    const numericPrice = Number(product.price.replace(/[^0-9.]/g, '')) || 0;
+    const { addItem } = useStore.getState();
+    addItem({
+      id: `ebook-${product.id}-${Date.now()}`,
+      name: `📘 ${product.title}`,
+      pageCount: 1,
+      category: 'eBook',
+      pricePerPage: numericPrice,
+      totalPrice: numericPrice,
+      isCustom: true,
+    });
+  };
+
+  return (
   <motion.div
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
@@ -327,13 +348,12 @@ const ProductModal = ({
     onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
   >
     <motion.div
-      initial={{ opacity: 0, y: 40, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 40, scale: 0.95 }}
+      initial={{ opacity: 0, scale: 0.95, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95, y: 10 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="relative w-full max-w-xl bg-surface dark:bg-[#1a1a2e] rounded-[32px] border border-border/50 dark:border-white/10 shadow-2xl overflow-hidden"
+      className="relative w-full max-w-lg bg-bg rounded-[28px] border border-border dark:border-white/10 shadow-2xl overflow-hidden"
     >
-      {/* Close Button */}
       <button
         onClick={onClose}
         className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors"
@@ -341,34 +361,21 @@ const ProductModal = ({
         <X size={18} />
       </button>
 
-      {/* Cover Image */}
       <div className="relative h-56 sm:h-64 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={product.image}
-          alt={product.title}
-          className="w-full h-full object-cover"
-        />
+        <img src={product.image} alt={product.title} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-
-        {/* Badge */}
         {product.badge && (
           <div className={`absolute top-4 left-4 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white ${BADGE_COLORS[product.badge] || 'bg-indigo-600'}`}>
             {product.badge}
           </div>
         )}
-
-        {/* Price Overlay */}
         <div className="absolute bottom-4 left-4">
-          <p className="text-3xl font-black text-white tracking-tighter drop-shadow-lg">
-            {product.price}
-          </p>
+          <p className="text-3xl font-black text-white tracking-tighter drop-shadow-lg">{product.price}</p>
         </div>
       </div>
 
-      {/* Content */}
       <div className="p-6 sm:p-8">
-        {/* Tags */}
         <div className="flex items-center gap-2 mb-4 flex-wrap">
           <span className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${CATEGORY_COLORS[product.category] || ''}`}>
             {product.category}
@@ -383,23 +390,31 @@ const ProductModal = ({
           </span>
         </div>
 
-        {/* Title & Description */}
-        <h2 className="text-xl sm:text-2xl font-black text-text tracking-tight mb-3">
-          {product.title}
-        </h2>
-        <p className="text-sm text-text-muted leading-relaxed mb-6">
-          {product.description}
-        </p>
+        <h2 className="text-xl sm:text-2xl font-black text-text tracking-tight mb-3">{product.title}</h2>
+        <p className="text-sm text-text-muted leading-relaxed mb-6">{product.description}</p>
 
-        {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-3">
-          <a
-            href={`/api/download/${product.id}`}
-            download
+          <button
+            onClick={() => {
+              if (!session) { setAuthOpen(true); return; }
+              addProductToCart();
+              toast.success(`${product.title} added to cart`);
+            }}
             className="flex-1 px-6 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-indigo-600/25 active:scale-95 text-sm"
           >
-            <Download size={18} />
-            Download {product.type}
+            <ShoppingCart size={18} />
+            Add to Cart
+          </button>
+          <a
+            href={session ? '/pos' : undefined}
+            onClick={(e) => {
+              if (!session) { e.preventDefault(); setAuthOpen(true); return; }
+              addProductToCart();
+            }}
+            className="flex-1 px-6 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-emerald-600/25 active:scale-95 text-sm cursor-pointer"
+          >
+            <Zap size={18} />
+            Buy Now
           </a>
           <a
             href={`https://drive.google.com/file/d/${product.fileId}/view`}
@@ -412,9 +427,13 @@ const ProductModal = ({
           </a>
         </div>
       </div>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </motion.div>
   </motion.div>
-);
+  );
+};
+
 
 /* ──────────────────────────────────────
    Store Footer

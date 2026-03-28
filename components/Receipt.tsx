@@ -112,6 +112,11 @@ export const Receipt = ({ transaction, onClose }: ReceiptProps) => {
                           </p>
                         )}
                         <p className="font-bold text-text text-xs sm:text-sm">₱{item.totalPrice.toFixed(2)}</p>
+                        {item.originalPrice && item.originalPrice > item.totalPrice && (
+                          <p className="text-[7px] sm:text-[8px] font-bold text-emerald-600 dark:text-emerald-400">
+                            Save ₱{(item.originalPrice - item.totalPrice).toFixed(2)}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>

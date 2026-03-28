@@ -10,7 +10,7 @@ export function calculatePrice(basePrice: number, pageCount: number, threshold: 
   }
 
   return {
-    pricePerPage: finalTotal / pageCount,
+    pricePerPage: basePrice,
     totalPrice: finalTotal,
     originalPrice: originalTotal,
     discountLabel: finalTotal < originalTotal ? discountLabel : undefined
