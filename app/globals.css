@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
+/* Force class-based dark mode (matches .dark on <html>)
+   Without this, Tailwind CSS 4 defaults to @media (prefers-color-scheme: dark),
+   which would cause dark styles on devices with system dark mode enabled,
+   even when the app's theme toggle is set to light. */
+@custom variant dark (&:where(.dark, .dark *));
+
+/* ═══════════════════════════════════════
+   "Slate & Indigo" Theme System
+   Light / Dark mode CSS custom properties
+   ═══════════════════════════════════════ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Primary */
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-glow: rgba(79, 70, 229, 0.25);
+
+  /* Surfaces — clean white base, no gray */
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-hover: #F1F5F9;
+
+  /* Text */
+  --text: #1A1A1A;
+  --text-muted: #6B7280;
+
+  /* Borders */
+  --border: #E2E8F0;
+
+  /* Scrollbar */
+  --scrollbar-thumb: #D1D1CB;
+  --scrollbar-hover: #9CA3AF;
+}
+
+.dark {
+  /* Primary */
+  --primary: #818CF8;
+  --primary-hover: #6366F1;
+  --primary-glow: rgba(129, 140, 248, 0.25);
+
+  /* Surfaces */
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --surface-hover: #334155;
+
+  /* Text */
+  --text: #F8FAFC;
+  --text-muted: #94A3B8;
+
+  /* Borders */
+  --border: #334155;
+
+  /* Scrollbar */
+  --scrollbar-thumb: #475569;
+  --scrollbar-hover: #64748b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --breakpoint-xs: 30rem; /* 480px — enables xs: utility prefix */
+
+  /* Semantic color tokens */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-glow: var(--primary-glow);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px var(--glow-color, rgba(99, 102, 241, 0.4)); }
+  50% { box-shadow: 0 0 35px var(--glow-color, rgba(99, 102, 241, 0.7)); }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Custom scrollbar for scrollable panels */
+.custom-scrollbar {
+  -webkit-overflow-scrolling: touch;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
 }
